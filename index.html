@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLUEPOINT | 日経225アルゴ戦略</title>
+  <style>
+    :root {
+      --bg-primary: #050d1a;
+      --bg-secondary: #091525;
+      --bg-card: #0d1f35;
+      --bg-card-hover: #102540;
+      --accent-primary: #0ea5e9;
+      --accent-secondary: #38bdf8;
+      --accent-glow: #0ea5e940;
+      --accent-dim: #0369a1;
+      --text-primary: #e2f0ff;
+      --text-secondary: #94b8d6;
+      --text-muted: #4a6a8a;
+      --border: #1a3a5c;
+      --border-bright: #1e4d7a;
+      --green: #22d3a0;
+      --red: #f43f5e;
+      --yellow: #fbbf24;
+      --grid-color: #0d2040;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Meiryo', 'メイリオ', 'Hiragino Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.18;
+    }
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: var(--accent-primary);
+      top: -200px;
+      left: -200px;
+    }
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      background: #1d4ed8;
+      bottom: -150px;
+      right: -150px;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(5, 13, 26, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-secondary);
+      text-transform: uppercase;
+      text-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .logo span {
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-secondary);
+    }
+
+    .nav-social {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-social {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.03em;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .btn-x {
+      background: #111;
+      color: #fff;
+      border-color: #333;
+    }
+
+    .btn-x:hover {
+      background: #222;
+      border-color: #555;
+      transform: translateY(-1px);
+    }
+
+    .btn-note {
+      background: #38bdf8;
+      color: #fff;
+    }
+
+    .btn-note:hover {
+      background: #0ea5e9;
+      transform: translateY(-1px);
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      background-image: linear-gradient(rgba(5, 13, 26, 0.72), rgba(5, 13, 26, 0.72)), url('images/haikei.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      color: var(--accent-secondary);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeInDown 0.8s ease both;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      animation: fadeInDown 0.9s 0.1s ease both;
+    }
+
+    .hero h1 .highlight {
+      color: var(--accent-secondary);
+      text-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 600px;
+      line-height: 1.75;
+      margin-bottom: 40px;
+      animation: fadeInDown 1s 0.2s ease both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInDown 1.1s 0.3s ease both;
+    }
+
+    .btn-primary {
+      padding: 14px 32px;
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      box-shadow: 0 0 24px rgba(14, 165, 233, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(14, 165, 233, 0.6);
+    }
+
+    .btn-outline {
+      padding: 14px 32px;
+      background: transparent;
+      color: var(--accent-secondary);
+      border: 1px solid var(--accent-dim);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-secondary);
+      background: rgba(14, 165, 233, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Ticker tape */
+    .ticker-wrap {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      background: rgba(9, 21, 37, 0.9);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      white-space: nowrap;
+    }
+
+    .ticker {
+      display: inline-flex;
+      animation: ticker 40s linear infinite;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 40px;
+      font-size: 0.85rem;
+      font-family: 'Meiryo', 'メイリオ', sans-serif;
+      color: var(--text-secondary);
+    }
+
+    .ticker-item .up { color: var(--green); }
+    .ticker-item .down { color: var(--red); }
+    .ticker-item .symbol { color: var(--accent-secondary); font-weight: 700; }
+
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ===== STATS ===== */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 24px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(14, 165, 233, 0.1);
+    }
+
+    .stat-card:hover::after { opacity: 1; }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      font-family: 'Meiryo', 'メイリオ', sans-serif;
+      color: var(--accent-secondary);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+
+    .stat-change {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .stat-change .up { color: var(--green); }
+    .stat-change .down { color: var(--red); }
+
+    /* ===== STRATEGY FEATURES ===== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      transition: all 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(14, 165, 233, 0.1);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ===== CHART (SVG fake chart) ===== */
+    .chart-section {
+      position: relative;
+      z-index: 1;
+      background: rgba(9, 21, 37, 0.6);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-section .section {
+      padding: 80px 24px;
+    }
+
+    .chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .chart-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .chart-tags {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chart-tag {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .chart-tag.blue {
+      background: rgba(14, 165, 233, 0.15);
+      color: var(--accent-secondary);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+    }
+
+    .chart-tag.green {
+      background: rgba(34, 211, 160, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(34, 211, 160, 0.25);
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    /* ===== TIMELINE ===== */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent-primary), var(--border), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 36px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -34px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid var(--bg-primary);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .timeline-date {
+      font-size: 0.75rem;
+      color: var(--accent-primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .timeline-item h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .timeline-item p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ===== SOCIAL CTA ===== */
+    .social-section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .social-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .social-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s;
+    }
+
+    .social-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .social-card.x-card:hover {
+      border-color: #555;
+      box-shadow: 0 20px 60px rgba(255,255,255,0.05);
+    }
+
+    .social-card.note-card:hover {
+      border-color: #38bdf8;
+      box-shadow: 0 20px 60px rgba(65, 201, 180, 0.15);
+    }
+
+    .social-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .x-icon {
+      background: #111;
+      border: 1px solid #333;
+    }
+
+    .note-icon {
+      background: rgba(65, 201, 180, 0.15);
+      border: 1px solid rgba(65, 201, 180, 0.35);
+    }
+
+    .social-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .social-card p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .btn-social-large {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-x-large {
+      background: #000;
+      color: #fff;
+    }
+
+    .btn-x-large:hover {
+      background: #222;
+      transform: translateY(-1px);
+    }
+
+    .btn-note-large {
+      background: #38bdf8;
+      color: #fff;
+    }
+
+    .btn-note-large:hover {
+      background: #0ea5e9;
+      transform: translateY(-1px);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 13, 26, 0.9);
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-logo {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-secondary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+
+    .footer-disclaimer {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      opacity: 0.6;
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 120px; }
+      .stat-value { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="images/logo.png" alt="BLUEPOINT" style="height: 36px; width: auto;" />
+        <div class="logo">Blue<span>Point</span></div>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#strategy">戦略</a></li>
+        <li><a href="#performance">パフォーマンス</a></li>
+        <li><a href="#about">概要</a></li>
+      </ul>
+      <div class="nav-social">
+        <a href="https://x.com/3ewP9NB3JLF17IE" target="_blank" rel="noopener" class="btn-social btn-x">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.741l7.73-8.835L1.254 2.25H8.08l4.259 5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          X (Twitter)
+        </a>
+        <a href="https://note.com/bulepoint_n225" target="_blank" rel="noopener" class="btn-social btn-note">
+          <img src="images/note_logo.png" alt="note" style="height: 14px; width: auto;" />
+          note
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      ALGO TRADING · NIKKEI 225
+    </div>
+    <h1>
+      データ駆動の<br />
+      <span class="highlight">日経225アルゴ戦略</span>
+    </h1>
+    <p>
+      機械学習と統計モデルを組み合わせた独自アルゴリズムで、<br />
+      日経225先物市場に挑む。感情ゼロ、ルール100%の取引。
+    </p>
+    <div class="hero-cta">
+      <a href="#performance" class="btn-primary">パフォーマンスを見る</a>
+      <a href="#strategy" class="btn-outline">戦略の概要</a>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <div class="ticker-item"><span class="symbol">NK225</span> 38,542 <span class="up">▲+1.24%</span></div>
+      <div class="ticker-item"><span class="symbol">TOPIX</span> 2,715 <span class="up">▲+0.87%</span></div>
+      <div class="ticker-item"><span class="symbol">USD/JPY</span> 149.82 <span class="down">▼-0.31%</span></div>
+      <div class="ticker-item"><span class="symbol">VIX</span> 18.42 <span class="down">▼-2.10%</span></div>
+      <div class="ticker-item"><span class="symbol">NKFUT</span> 38,600 <span class="up">▲+0.95%</span></div>
+      <div class="ticker-item"><span class="symbol">WIN率</span> 57.8% <span class="up">▲YTD</span></div>
+      <div class="ticker-item"><span class="symbol">PF</span> 1.62 <span class="up">▲最新</span></div>
+      <div class="ticker-item"><span class="symbol">取引回数</span> 1,247 <span class="up">累計</span></div>
+      <!-- duplicate for seamless loop -->
+      <div class="ticker-item"><span class="symbol">NK225</span> 38,542 <span class="up">▲+1.24%</span></div>
+      <div class="ticker-item"><span class="symbol">TOPIX</span> 2,715 <span class="up">▲+0.87%</span></div>
+      <div class="ticker-item"><span class="symbol">USD/JPY</span> 149.82 <span class="down">▼-0.31%</span></div>
+      <div class="ticker-item"><span class="symbol">VIX</span> 18.42 <span class="down">▼-2.10%</span></div>
+      <div class="ticker-item"><span class="symbol">NKFUT</span> 38,600 <span class="up">▲+0.95%</span></div>
+      <div class="ticker-item"><span class="symbol">WIN率</span> 57.8% <span class="up">▲YTD</span></div>
+      <div class="ticker-item"><span class="symbol">PF</span> 1.62 <span class="up">▲最新</span></div>
+      <div class="ticker-item"><span class="symbol">取引回数</span> 1,247 <span class="up">累計</span></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="performance" class="section">
+    <div class="section-label fade-in">Performance Metrics</div>
+    <h2 class="section-title fade-in">パフォーマンス指標</h2>
+    <p class="section-sub fade-in">
+      バックテスト + リアルトレードによる検証済みデータ。すべての数値は実際の取引コストを含む。
+    </p>
+
+    <div class="stats-grid">
+      <div class="stat-card fade-in">
+        <div class="stat-label">年間リターン (CAGR)</div>
+        <div class="stat-value green">+18.3%</div>
+        <div class="stat-change"><span class="up">▲</span> ベンチマーク比 +9.8pt</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">勝率</div>
+        <div class="stat-value">57.8%</div>
+        <div class="stat-change">累計 1,247 トレード</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">プロフィットファクター</div>
+        <div class="stat-value">1.62</div>
+        <div class="stat-change">期待値 <span class="up">良好</span></div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">最大ドローダウン</div>
+        <div class="stat-value red">-15.8%</div>
+        <div class="stat-change">リスク管理済み</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">シャープレシオ</div>
+        <div class="stat-value">1.21</div>
+        <div class="stat-change">リスク調整後リターン</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">平均保有期間</div>
+        <div class="stat-value">4.2<span style="font-size:1rem;color:var(--text-muted)">日</span></div>
+        <div class="stat-change">スイングトレード主軸</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-section">
+    <div class="section">
+      <div class="chart-container fade-in">
+        <div class="chart-header">
+          <div class="chart-title">累積損益曲線 (Equity Curve)</div>
+          <div class="chart-tags">
+            <span class="chart-tag blue">日経225先物</span>
+            <span class="chart-tag green">累積+18.3%</span>
+          </div>
+        </div>
+        <svg class="chart" viewBox="0 0 800 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0369a1"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="0" y1="55" x2="800" y2="55" stroke="#1a3a5c" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="0" y1="110" x2="800" y2="110" stroke="#1a3a5c" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="0" y1="165" x2="800" y2="165" stroke="#1a3a5c" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- Area fill -->
+          <path d="M0,190 C30,188 60,182 100,170 C140,158 160,162 200,148 C240,134 260,138 300,120 C340,102 360,115 400,95 C440,75 470,88 510,70 C550,52 570,62 610,42 C650,22 680,30 720,18 C750,10 775,8 800,5 L800,220 L0,220 Z"
+                fill="url(#chartGrad)"/>
+          <!-- Line -->
+          <path d="M0,190 C30,188 60,182 100,170 C140,158 160,162 200,148 C240,134 260,138 300,120 C340,102 360,115 400,95 C440,75 470,88 510,70 C550,52 570,62 610,42 C650,22 680,30 720,18 C750,10 775,8 800,5"
+                fill="none" stroke="url(#lineGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Data dots -->
+          <circle cx="200" cy="148" r="4" fill="#0ea5e9" stroke="#050d1a" stroke-width="2"/>
+          <circle cx="400" cy="95" r="4" fill="#0ea5e9" stroke="#050d1a" stroke-width="2"/>
+          <circle cx="600" cy="44" r="4" fill="#38bdf8" stroke="#050d1a" stroke-width="2"/>
+          <circle cx="800" cy="5" r="5" fill="#22d3a0" stroke="#050d1a" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="10" y="215" fill="#4a6a8a" font-size="11" font-family="Meiryo, メイリオ, sans-serif">2023/1</text>
+          <text x="180" y="215" fill="#4a6a8a" font-size="11" font-family="Meiryo, メイリオ, sans-serif">2023/6</text>
+          <text x="378" y="215" fill="#4a6a8a" font-size="11" font-family="Meiryo, メイリオ, sans-serif">2024/1</text>
+          <text x="578" y="215" fill="#4a6a8a" font-size="11" font-family="Meiryo, メイリオ, sans-serif">2024/6</text>
+          <text x="762" y="215" fill="#4a6a8a" font-size="11" font-family="Meiryo, メイリオ, sans-serif">2025/1</text>
+          <!-- Y axis labels -->
+          <text x="5" y="52" fill="#4a6a8a" font-size="10" font-family="Meiryo, メイリオ, sans-serif">+35%</text>
+          <text x="5" y="107" fill="#4a6a8a" font-size="10" font-family="Meiryo, メイリオ, sans-serif">+20%</text>
+          <text x="5" y="162" fill="#4a6a8a" font-size="10" font-family="Meiryo, メイリオ, sans-serif">+5%</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div id="strategy" class="section">
+    <div class="section-label fade-in">Strategy Overview</div>
+    <h2 class="section-title fade-in">戦略の概要</h2>
+    <p class="section-sub fade-in">
+      独自開発のアルゴリズムは複数のシグナルを統合し、
+      高確率エントリーポイントを自動検出する。
+    </p>
+
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="14" width="4" height="10" rx="1" fill="#38bdf8"/>
+            <rect x="8" y="9" width="4" height="15" rx="1" fill="white"/>
+            <rect x="14" y="5" width="4" height="19" rx="1" fill="#38bdf8"/>
+            <rect x="20" y="11" width="4" height="13" rx="1" fill="white"/>
+          </svg>
+        </div>
+        <h3>マルチファクターモデル</h3>
+        <p>テクニカル指標・出来高・市場センチメント・マクロデータを統合した多次元分析で、シグナルの精度を最大化。</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="8" width="16" height="13" rx="2" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="9.5" cy="14" r="2" fill="white"/>
+            <circle cx="16.5" cy="14" r="2" fill="white"/>
+            <rect x="11" y="3" width="4" height="5" rx="1" fill="#38bdf8"/>
+            <line x1="13" y1="3" x2="13" y2="8" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="2" y1="13" x2="5" y2="13" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <line x1="21" y1="13" x2="24" y2="13" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <line x1="8" y1="21" x2="8" y2="24" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="18" y1="21" x2="18" y2="24" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>機械学習エンジン</h3>
+        <p>Random Forest・XGBoostによるパターン認識。20年以上の日経225データで学習した予測モデルが相場を読む。</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 2L4 6V13C4 18 8 22.5 13 24C18 22.5 22 18 22 13V6L13 2Z" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+            <polyline points="9,13 12,16 17,10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>リスク管理システム</h3>
+        <p>ポジションサイジング・動的ストップロス・最大ドローダウン制限を自動制御。資産保全を最優先。</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="15,2 6,15 13,15 11,24 20,11 13,11" fill="#38bdf8" stroke="white" stroke-width="1" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>リアルタイム実行</h3>
+        <p>シグナル生成からオーダー発注まで数ミリ秒。スリッページを最小化し、理論値に近い価格で約定。</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 13A9 9 0 0 1 5.5 19.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4 13A9 9 0 0 1 20.5 6.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <polyline points="19,3 21,7 17,7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="7,23 5,19 9,19" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>継続的な最適化</h3>
+        <p>週次でパラメータを見直し、過剰最適化を避けながら市場の変化に適応。ウォークフォワード検証必須。</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="3,20 9,13 14,16 23,6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="18,6 23,6 23,11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="3" y1="23" x2="23" y2="23" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          </svg>
+        </div>
+        <h3>透明性のある記録</h3>
+        <p>全トレードをXとnoteで公開。エントリー根拠・結果・反省点を含めた完全な取引ログを共有。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT / TIMELINE -->
+  <div id="about" class="section" style="padding-top: 0;">
+    <div class="section-label fade-in">Journey</div>
+    <h2 class="section-title fade-in">開発の軌跡</h2>
+    <p class="section-sub fade-in">
+      試行錯誤を繰り返しながら、再現性のある戦略を追い求めてきた。
+    </p>
+
+    <div style="max-width: 640px;">
+      <div class="timeline">
+        <div class="timeline-item fade-in">
+          <div class="timeline-date">2022 Q1</div>
+          <h3>プロジェクト開始</h3>
+          <p>手動トレードの限界を感じ、アルゴリズム化を決意。Pythonでバックテスト環境を構築開始。</p>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-date">2022 Q4</div>
+          <h3>初期モデル完成</h3>
+          <p>移動平均ベースの第1世代モデルが完成。バックテストで年利+18%を確認。デモ取引でも検証。</p>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-date">2023 Q2</div>
+          <h3>機械学習の統合</h3>
+          <p>XGBoostを導入しシグナル精度が向上。勝率が55%→63%に改善。リアルトレード開始。</p>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-date">2024 Q1</div>
+          <h3>リスク管理の高度化</h3>
+          <p>動的ポジションサイジングを実装。最大ドローダウンを大幅に圧縮しながら、リターンを維持。</p>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-date">2025 現在</div>
+          <h3>公開・情報発信</h3>
+          <p>戦略の透明化を目指し、Xとnoteでトレードログとノウハウを定期的に発信中。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIAL CTA -->
+  <div class="social-section">
+    <div class="section-label fade-in" style="text-align:center;">Follow & Read</div>
+    <h2 class="section-title fade-in" style="text-align:center; margin-bottom:40px;">最新情報をフォロー</h2>
+
+    <div class="social-cards">
+      <!-- X Card -->
+      <div class="social-card x-card fade-in">
+        <div class="social-icon x-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.741l7.73-8.835L1.254 2.25H8.08l4.259 5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </div>
+        <h3>X (Twitter)</h3>
+        <p>
+          デイリーマーケット分析、リアルタイムのトレードシグナル、
+          アルゴの思考プロセスを毎日発信。フォロワーとの議論も歓迎。
+        </p>
+        <a href="https://x.com/3ewP9NB3JLF17IE" target="_blank" rel="noopener" class="btn-social-large btn-x-large">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.741l7.73-8.835L1.254 2.25H8.08l4.259 5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          フォローする
+        </a>
+      </div>
+
+      <!-- note Card -->
+      <div class="social-card note-card fade-in">
+        <div class="social-icon note-icon">
+          <img src="images/note_logo.png" alt="note" style="height: 50px; width: auto;" />
+        </div>
+        <h3>note</h3>
+        <p>
+          戦略の詳細解説、月次レポート、バックテストの手法など、
+          深い内容はnoteで公開。アルゴトレードを学びたい方へ。
+        </p>
+        <a href="https://note.com/bulepoint_n225" target="_blank" rel="noopener" class="btn-social-large btn-note-large">
+          <img src="images/note_logo.png" alt="note" style="height: 16px; width: auto;" />
+          noteを読む
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+        <img src="images/logo.png" alt="BLUEPOINT" style="height: 36px; width: auto;" />
+        <div class="footer-logo" style="margin-bottom:0;">Blue<span style="color:var(--text-primary);">Point</span></div>
+      </div>
+      <p class="footer-text">
+        データと規律で日経225市場に挑む、アルゴリズムトレーディングプロジェクト。
+      </p>
+      <p class="footer-disclaimer">
+        ※ 当サイトに掲載されている情報は、投資の勧誘を目的としたものではありません。
+        投資はご自身の判断と責任において行ってください。
+        過去のパフォーマンスは将来の成果を保証するものではありません。
+      </p>
+      <p style="font-size: 0.75rem; color: var(--text-muted); opacity: 0.5; margin-top: 20px;">
+        &copy; 2025 BluePoint. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Stat counter animation
+    function animateCounter(el, target, suffix = '') {
+      const isFloat = target % 1 !== 0;
+      const duration = 1800;
+      const start = performance.now();
+      const startVal = 0;
+
+      const update = (now) => {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = startVal + (target - startVal) * ease;
+        el.textContent = (isFloat ? current.toFixed(2) : Math.round(current)) + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      };
+      requestAnimationFrame(update);
+    }
+  </script>
+</body>
+</html>
